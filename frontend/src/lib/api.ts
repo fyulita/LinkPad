@@ -6,18 +6,43 @@ function joinUrl(base: string, path: string) {
   return `${normalizedBase}${normalizedPath}`;
 }
 
+async function parseJsonResponse<T>(response: Response): Promise<T> {
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
 export async function apiGet<T>(path: string): Promise<T> {
   const response = await fetch(path, {
     method: "GET",
     credentials: "include"
   });
-  if (!response.ok) {
-    throw new Error(`GET ${path} failed: ${response.status}`);
-  }
-  return (await response.json()) as T;
+  return parseJsonResponse<T>(response);
+}
+
+export async function apiPost<TResponse, TPayload>(
+  path: string,
+  payload: TPayload
+): Promise<TResponse> {
+  const response = await fetch(path, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+  return parseJsonResponse<TResponse>(response);
 }
 
 export async function apiGetApi<T>(pathUnderApi: string): Promise<T> {
-  const url = joinUrl(API_BASE_URL, pathUnderApi);
-  return apiGet<T>(url);
+  return apiGet<T>(joinUrl(API_BASE_URL, pathUnderApi));
+}
+
+export async function apiPostApi<TResponse, TPayload>(
+  pathUnderApi: string,
+  payload: TPayload
+): Promise<TResponse> {
+  return apiPost<TResponse, TPayload>(joinUrl(API_BASE_URL, pathUnderApi), payload);
 }
