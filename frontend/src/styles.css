@@ -223,3 +223,42 @@ body {
   color: var(--text);
   line-height: 1.5;
 }
+
+.success {
+  margin: 0;
+  color: #a7f3d0;
+  font-size: 14px;
+}
+
+.actions-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.danger-button {
+  background: #ff8a7a;
+  color: #2a0505;
+}
+
+@media (min-width: 560px) {
+  .actions-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.fab {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.secondary-button {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.detail-actions {
+  margin-top: 18px;
+}
