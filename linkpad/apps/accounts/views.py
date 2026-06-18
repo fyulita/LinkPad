@@ -37,17 +37,17 @@ def login_view(request):
     try:
         body = json.loads(request.body or "{}")
     except json.JSONDecodeError:
-        return JsonResponse({"detail": "Cuerpo inválido."}, status=400)
+        return JsonResponse({"detail": "Invalid request body."}, status=400)
 
     username = body.get("username")
     password = body.get("password")
 
     if not username or not password:
-        return JsonResponse({"detail": "Usuario y contraseña son obligatorios."}, status=400)
+        return JsonResponse({"detail": "Username and password are required."}, status=400)
 
     user = authenticate(request, username=username, password=password)
     if user is None:
-        return JsonResponse({"detail": "Usuario o contraseña inválidos."}, status=401)
+        return JsonResponse({"detail": "Invalid username or password."}, status=401)
 
     login(request, user)
     return JsonResponse({"authenticated": True, "user": user_payload(user), "csrftoken": get_token(request)})
@@ -57,7 +57,7 @@ def login_view(request):
 @csrf_protect
 def logout_view(request):
     if not request.user.is_authenticated:
-        return JsonResponse({"detail": "No autenticado."}, status=401)
+        return JsonResponse({"detail": "Not authenticated."}, status=401)
 
     logout(request)
     return JsonResponse({"authenticated": False})

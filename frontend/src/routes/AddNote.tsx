@@ -27,7 +27,7 @@ export default function AddNote() {
 
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
-      setError("El título es obligatorio.");
+      setError("Title is required.");
       return;
     }
 
@@ -41,7 +41,7 @@ export default function AddNote() {
       });
       navigate(`/note/${createdNote.id}`);
     } catch {
-      setError("No se pudo crear la nota.");
+      setError("Could not create the note.");
       setIsSaving(false);
     }
   }
@@ -52,33 +52,33 @@ export default function AddNote() {
         <Link className="back-link" to="/">
           ←
         </Link>
-        <h1 className="title">Nueva nota</h1>
+        <h1 className="title">New note</h1>
       </header>
       <main className="content">
         {error && <p className="error">{error}</p>}
         <form className="card" onSubmit={handleSubmit}>
           <label className="field">
-            <span className="label">Título</span>
+            <span className="label">Title</span>
             <input
               className="input"
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               maxLength={200}
-              placeholder="Nueva nota"
+              placeholder="New note"
             />
           </label>
           <label className="field">
-            <span className="label">Contenido</span>
+            <span className="label">Content</span>
             <textarea
               className="textarea"
               value={content}
               onChange={(event) => setContent(event.target.value)}
               rows={10}
-              placeholder="Escribí una nota simple..."
+              placeholder="Write a simple note..."
             />
           </label>
           <button className="button" type="submit" disabled={isSaving}>
-            {isSaving ? "Guardando..." : "Crear nota"}
+            {isSaving ? "Saving..." : "Create note"}
           </button>
         </form>
       </main>

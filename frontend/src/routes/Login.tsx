@@ -19,9 +19,9 @@ export default function Login() {
       await login(username.trim(), password);
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        setError("Usuario o contraseña inválidos.");
+        setError("Invalid username or password.");
       } else {
-        setError("No se pudo iniciar sesión.");
+        setError("Could not log in.");
       }
     } finally {
       setIsSubmitting(false);
@@ -35,15 +35,15 @@ export default function Login() {
       </header>
       <main className="content login-content">
         <section>
-          <h2 className="h2">Iniciar sesión</h2>
-          <p className="muted">Usá el usuario creado desde el admin de Django.</p>
+          <h2 className="h2">Log in</h2>
+          <p className="muted">Use the account created from the Django admin.</p>
         </section>
 
         {error && <p className="error">{error}</p>}
 
         <form className="card" onSubmit={handleSubmit}>
           <label className="field">
-            <span className="label">Usuario</span>
+            <span className="label">Username</span>
             <input
               className="input"
               value={username}
@@ -57,7 +57,7 @@ export default function Login() {
             />
           </label>
           <label className="field">
-            <span className="label">Contraseña</span>
+            <span className="label">Password</span>
             <input
               className="input"
               value={password}
@@ -68,7 +68,7 @@ export default function Login() {
             />
           </label>
           <button className="button" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Entrando..." : "Entrar"}
+            {isSubmitting ? "Logging in..." : "Log in"}
           </button>
         </form>
       </main>

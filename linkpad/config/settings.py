@@ -119,7 +119,7 @@ REST_FRAMEWORK = {
 }
 
 # ---- CORS (dev) ----
-# Para que el browser en http://localhost:5173 pueda llamar al API en http://localhost:8000
+# Allow the browser at http://localhost:5173 to call the API at http://localhost:8000
 _cors_origins = env_csv("DJANGO_CORS_ORIGINS", "")
 _csrf_trusted_origins = env_csv("DJANGO_CSRF_TRUSTED_ORIGINS", "")
 

@@ -23,7 +23,7 @@ export default function NotesList() {
         setNotes(data);
         setError(null);
       })
-      .catch(() => setError("No se pudieron cargar las notas."))
+      .catch(() => setError("Could not load notes."))
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -35,18 +35,18 @@ export default function NotesList() {
           <p className="topbar-subtitle">{user?.display_name}</p>
         </div>
         <button className="ghost-button" type="button" onClick={logout}>
-          Salir
+          Log out
         </button>
       </header>
       <main className="content">
         {error && <p className="error">{error}</p>}
-        {isLoading && <p className="muted">Cargando notas...</p>}
+        {isLoading && <p className="muted">Loading notes...</p>}
 
         {!isLoading && notes.length === 0 && (
-          <p className="muted">Todavía no hay notas.</p>
+          <p className="muted">No notes yet.</p>
         )}
 
-        <section className="notes-list" aria-label="Notas">
+        <section className="notes-list" aria-label="Notes">
           {notes.map((note) => (
             <Link className="note-item" key={note.id} to={`/note/${note.id}`}>
               <strong>{note.title}</strong>
@@ -55,7 +55,7 @@ export default function NotesList() {
           ))}
         </section>
 
-        <Link className="fab" to="/add-note" aria-label="Crear nota">
+        <Link className="fab" to="/add-note" aria-label="Create note">
           +
         </Link>
       </main>

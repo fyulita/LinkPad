@@ -12,7 +12,7 @@ function AppRoutes() {
     return (
       <div className="screen">
         <main className="content">
-          <p className="muted">Cargando sesión...</p>
+          <p className="muted">Loading session...</p>
         </main>
       </div>
     );
