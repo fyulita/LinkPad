@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "apps.health",
+    "apps.accounts",
     "apps.notes",
 ]
 
@@ -99,12 +100,13 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# DRF: por ahora sin auth (vamos a agregar JWT en cookies en la etapa de auth)
 REST_FRAMEWORK = {
-    "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.AllowAny",
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
     ],
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
 }
 
 # ---- CORS (dev) ----
@@ -124,3 +126,17 @@ if _cors_origins:
     CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = _csrf_trusted_origins
+
+
+USE_SECURE_COOKIES = os.environ.get("DJANGO_SECURE_COOKIES")
+if USE_SECURE_COOKIES is None:
+    USE_SECURE_COOKIES = not DEBUG
+else:
+    USE_SECURE_COOKIES = USE_SECURE_COOKIES.strip().lower() in {"1", "true", "yes", "y", "on"}
+
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SECURE = USE_SECURE_COOKIES
+CSRF_COOKIE_SECURE = USE_SECURE_COOKIES
+SESSION_COOKIE_SAMESITE = os.environ.get("DJANGO_SESSION_COOKIE_SAMESITE", "Lax")
+CSRF_COOKIE_SAMESITE = os.environ.get("DJANGO_CSRF_COOKIE_SAMESITE", "Lax")
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

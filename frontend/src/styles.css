@@ -262,3 +262,31 @@ body {
 .detail-actions {
   margin-top: 18px;
 }
+
+.topbar-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar-subtitle {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ghost-button {
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  padding: 0 14px;
+  font: inherit;
+  font-weight: 650;
+}
+
+.login-content {
+  padding-top: 28px;
+}

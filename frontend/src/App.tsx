@@ -1,13 +1,35 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./lib/auth";
 import Login from "./routes/Login";
 import NotesList from "./routes/NotesList";
 import NoteDetail from "./routes/NoteDetail";
 import AddNote from "./routes/AddNote";
 
-export default function App() {
+function AppRoutes() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="screen">
+        <main className="content">
+          <p className="muted">Cargando sesión...</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    );
+  }
+
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/" element={<NotesList />} />
       <Route path="/add-note" element={<AddNote />} />
       <Route path="/note/:id" element={<NoteDetail />} />
@@ -16,3 +38,10 @@ export default function App() {
   );
 }
 
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
+  );
+}

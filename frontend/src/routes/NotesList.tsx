@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGetApi } from "../lib/api";
+import { useAuth } from "../lib/auth";
 
 type Note = {
   id: number;
@@ -11,6 +12,7 @@ type Note = {
 };
 
 export default function NotesList() {
+  const { user, logout } = useAuth();
   const [notes, setNotes] = useState<Note[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,8 +29,14 @@ export default function NotesList() {
 
   return (
     <div className="screen">
-      <header className="topbar">
-        <h1 className="title">LinkPad</h1>
+      <header className="topbar topbar-split">
+        <div>
+          <h1 className="title">LinkPad</h1>
+          <p className="topbar-subtitle">{user?.display_name}</p>
+        </div>
+        <button className="ghost-button" type="button" onClick={logout}>
+          Salir
+        </button>
       </header>
       <main className="content">
         {error && <p className="error">{error}</p>}
