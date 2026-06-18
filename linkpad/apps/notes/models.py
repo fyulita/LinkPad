@@ -20,3 +20,25 @@ class Note(models.Model):
 
     def __str__(self) -> str:
         return self.title
+
+
+class NoteShare(models.Model):
+    note = models.ForeignKey(Note, on_delete=models.CASCADE, related_name="shares")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="shared_notes",
+    )
+    can_edit = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["note", "user"], name="unique_note_share_user"),
+        ]
+        ordering = ["user__username"]
+
+    def __str__(self) -> str:
+        permission = "edit" if self.can_edit else "read"
+        return f"{self.note} shared with {self.user} ({permission})"
