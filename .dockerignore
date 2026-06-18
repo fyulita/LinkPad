@@ -2,7 +2,8 @@
 .git
 
 # Environment / Secrets
-.env
+.env*
+docker-compose.yml*
 
 # Python
 __pycache__
