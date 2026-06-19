@@ -450,3 +450,27 @@ body {
 .compact-share-list {
   margin-top: 16px;
 }
+
+
+.editor-content {
+  min-height: 0;
+}
+
+.editor-card {
+  min-height: calc(100dvh - 104px);
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-card .field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.editor-card .note-editor {
+  flex: 1;
+  min-height: 52vh;
+  overflow: auto;
+}

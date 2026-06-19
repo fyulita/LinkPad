@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FocusEvent, FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiDeleteApi, apiGetApi, apiPostApi, apiPutApi } from "../lib/api";
 
@@ -72,6 +72,21 @@ function TrashIcon() {
       <path d="M14 11v5" />
     </svg>
   );
+}
+
+function keepEditorVisible(event: FocusEvent<HTMLTextAreaElement>) {
+  const textarea = event.currentTarget;
+
+  window.setTimeout(() => {
+    const topbarHeight = document.querySelector<HTMLElement>(".topbar")?.offsetHeight ?? 0;
+    const textareaTop = textarea.getBoundingClientRect().top + window.scrollY;
+
+    textarea.scrollTop = 0;
+    window.scrollTo({
+      top: Math.max(0, textareaTop - topbarHeight - 12),
+      behavior: "smooth"
+    });
+  }, 250);
 }
 
 export default function NoteDetail() {
@@ -310,7 +325,7 @@ export default function NoteDetail() {
           )}
         </div>
       </header>
-      <main className="content">
+      <main className="content editor-content">
         {isLoading && <p className="muted">Loading note...</p>}
         {error && <p className="error">{error}</p>}
         {message && <p className="success">{message}</p>}
@@ -322,7 +337,7 @@ export default function NoteDetail() {
         )}
 
         {!isLoading && note && isEditing && (
-          <form className="card" onSubmit={handleSave}>
+          <form className="card editor-card" onSubmit={handleSave}>
             <label className="field">
               <span className="label">Note</span>
               <textarea
@@ -330,6 +345,7 @@ export default function NoteDetail() {
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
                 rows={14}
+                onFocus={keepEditorVisible}
               />
             </label>
             <div className="actions-row">
