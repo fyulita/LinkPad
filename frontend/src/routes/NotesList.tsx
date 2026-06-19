@@ -25,9 +25,16 @@ function getTimestampLabel(note: Note) {
   return `${label} ${formatTimestamp(note.updated_at)}`;
 }
 
+function getContentLines(content: string) {
+  return content.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+
+function getNoteTitle(note: Note) {
+  return getContentLines(note.content)[0] ?? note.title ?? "Untitled note";
+}
+
 function getSecondLinePreview(content: string) {
-  const lines = content.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  return lines[1] ?? lines[0] ?? "No content";
+  return getContentLines(content)[1] ?? "";
 }
 
 export default function NotesList() {
@@ -75,13 +82,14 @@ export default function NotesList() {
         <section className="notes-list" aria-label="Notes">
           {notes.map((note) => (
             <Link className="note-item" key={note.id} to={`/note/${note.id}`}>
-              <strong>{note.title}</strong>
+              <strong>{getNoteTitle(note)}</strong>
               <span className="note-meta">{getTimestampLabel(note)}</span>
-              <span className="note-preview">{getSecondLinePreview(note.content)}</span>
+              {getSecondLinePreview(note.content) && (
+                <span className="note-preview">{getSecondLinePreview(note.content)}</span>
+              )}
             </Link>
           ))}
         </section>
-
       </main>
     </div>
   );

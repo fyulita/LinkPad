@@ -11,13 +11,11 @@ type Note = {
 };
 
 type NotePayload = {
-  title: string;
   content: string;
 };
 
 export default function AddNote() {
   const navigate = useNavigate();
-  const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,9 +23,8 @@ export default function AddNote() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle) {
-      setError("Title is required.");
+    if (!content.trim()) {
+      setError("Content is required.");
       return;
     }
 
@@ -35,10 +32,7 @@ export default function AddNote() {
     setError(null);
 
     try {
-      const createdNote = await apiPostApi<Note, NotePayload>("notes/", {
-        title: trimmedTitle,
-        content
-      });
+      const createdNote = await apiPostApi<Note, NotePayload>("notes/", { content });
       navigate(`/note/${createdNote.id}`);
     } catch {
       setError("Could not create the note.");
@@ -58,23 +52,14 @@ export default function AddNote() {
         {error && <p className="error">{error}</p>}
         <form className="card" onSubmit={handleSubmit}>
           <label className="field">
-            <span className="label">Title</span>
-            <input
-              className="input"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              maxLength={200}
-              placeholder="New note"
-            />
-          </label>
-          <label className="field">
-            <span className="label">Content</span>
+            <span className="label">Note</span>
             <textarea
-              className="textarea"
+              className="textarea note-editor"
               value={content}
               onChange={(event) => setContent(event.target.value)}
-              rows={10}
-              placeholder="Write a simple note..."
+              rows={14}
+              placeholder="First line becomes the note title..."
+              autoFocus
             />
           </label>
           <button className="button" type="submit" disabled={isSaving}>

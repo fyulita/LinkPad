@@ -1,6 +1,7 @@
 import json
 
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.cache import never_cache
@@ -61,3 +62,19 @@ def logout_view(request):
 
     logout(request)
     return JsonResponse({"authenticated": False})
+
+
+@require_GET
+@login_required
+def users_view(request):
+    query = request.GET.get("q", "").strip()
+    users = get_user_model().objects.exclude(id=request.user.id).order_by("username")
+    if query:
+        users = users.filter(username__icontains=query)
+
+    return JsonResponse({
+        "users": [
+            {"id": user.id, "username": user.username, "display_name": user.get_full_name() or user.username}
+            for user in users[:8]
+        ]
+    })

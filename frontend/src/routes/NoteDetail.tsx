@@ -23,7 +23,6 @@ type Note = {
 };
 
 type NotePayload = {
-  title: string;
   content: string;
 };
 
@@ -32,15 +31,60 @@ type SharePayload = {
   can_edit?: boolean;
 };
 
+type UserSuggestion = {
+  id: number;
+  username: string;
+  display_name: string;
+};
+
+function getNoteTitle(note: Note) {
+  return note.content.split(/\r?\n/).find((line) => line.trim())?.trim() ?? note.title ?? "Untitled note";
+}
+
+function ShareIcon() {
+  return (
+    <svg className="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8.6 10.8 15.4 7" />
+      <path d="M8.6 13.2 15.4 17" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="6" r="3" />
+      <circle cx="18" cy="18" r="3" />
+    </svg>
+  );
+}
+
+function EditIcon() {
+  return (
+    <svg className="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+      <path d="m13.5 6.5 4 4" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg className="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h16" />
+      <path d="M9 7V5h6v2" />
+      <path d="M7 7l1 13h8l1-13" />
+      <path d="M10 11v5" />
+      <path d="M14 11v5" />
+    </svg>
+  );
+}
+
 export default function NoteDetail() {
   const params = useParams();
   const navigate = useNavigate();
   const [note, setNote] = useState<Note | null>(null);
-  const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [shareUsername, setShareUsername] = useState("");
   const [shareCanEdit, setShareCanEdit] = useState(false);
+  const [userSuggestions, setUserSuggestions] = useState<UserSuggestion[]>([]);
   const [isEditing, setIsEditing] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -58,7 +102,6 @@ export default function NoteDetail() {
     apiGetApi<Note>(`notes/${params.id}/`)
       .then((data) => {
         setNote(data);
-        setTitle(data.title);
         setContent(data.content);
         setError(null);
       })
@@ -66,11 +109,24 @@ export default function NoteDetail() {
       .finally(() => setIsLoading(false));
   }, [params.id]);
 
+  useEffect(() => {
+    if (!isShareModalOpen) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      apiGetApi<{ users: UserSuggestion[] }>(`auth/users/?q=${encodeURIComponent(shareUsername)}`)
+        .then((data) => setUserSuggestions(data.users))
+        .catch(() => setUserSuggestions([]));
+    }, 150);
+
+    return () => window.clearTimeout(timeout);
+  }, [isShareModalOpen, shareUsername]);
+
   function startEditing() {
     if (!note || !note.can_edit) {
       return;
     }
-    setTitle(note.title);
     setContent(note.content);
     setMessage(null);
     setError(null);
@@ -81,10 +137,17 @@ export default function NoteDetail() {
     if (!note) {
       return;
     }
-    setTitle(note.title);
     setContent(note.content);
     setIsEditing(false);
     setError(null);
+  }
+
+  function openShareModal() {
+    setShareUsername("");
+    setShareCanEdit(false);
+    setError(null);
+    setMessage(null);
+    setIsShareModalOpen(true);
   }
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
@@ -94,9 +157,8 @@ export default function NoteDetail() {
       return;
     }
 
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle) {
-      setError("Title is required.");
+    if (!content.trim()) {
+      setError("Content is required.");
       return;
     }
 
@@ -105,12 +167,8 @@ export default function NoteDetail() {
     setError(null);
 
     try {
-      const updatedNote = await apiPutApi<Note, NotePayload>(`notes/${params.id}/`, {
-        title: trimmedTitle,
-        content
-      });
+      const updatedNote = await apiPutApi<Note, NotePayload>(`notes/${params.id}/`, { content });
       setNote(updatedNote);
-      setTitle(updatedNote.title);
       setContent(updatedNote.content);
       setIsEditing(false);
       setMessage("Note saved.");
@@ -126,11 +184,6 @@ export default function NoteDetail() {
       return;
     }
 
-    const confirmed = window.confirm("Delete this note?");
-    if (!confirmed) {
-      return;
-    }
-
     setIsDeleting(true);
     setMessage(null);
     setError(null);
@@ -141,6 +194,7 @@ export default function NoteDetail() {
     } catch {
       setError("Could not delete the note.");
       setIsDeleting(false);
+      setIsDeleteModalOpen(false);
     }
   }
 
@@ -169,6 +223,7 @@ export default function NoteDetail() {
       setNote(updatedNote);
       setShareUsername("");
       setShareCanEdit(false);
+      setIsShareModalOpen(false);
       setMessage("Note shared.");
     } catch {
       setError("Could not share the note.");
@@ -202,11 +257,32 @@ export default function NoteDetail() {
 
   return (
     <div className="screen">
-      <header className="topbar topbar-row">
+      <header className="topbar topbar-split">
         <Link className="back-link" to="/">
           ←
         </Link>
-        <h1 className="title">{note?.title ?? "Note"}</h1>
+        <div className="topbar-actions">
+          {note?.is_owner && (
+            <button className="icon-button" type="button" onClick={openShareModal} aria-label="Share note">
+              <ShareIcon />
+            </button>
+          )}
+          {note?.can_edit && (
+            <button className="icon-button" type="button" onClick={startEditing} aria-label="Edit note">
+              <EditIcon />
+            </button>
+          )}
+          {note?.is_owner && (
+            <button
+              className="icon-button danger-icon-button"
+              type="button"
+              onClick={() => setIsDeleteModalOpen(true)}
+              aria-label="Delete note"
+            >
+              <TrashIcon />
+            </button>
+          )}
+        </div>
       </header>
       <main className="content">
         {isLoading && <p className="muted">Loading note...</p>}
@@ -215,47 +291,20 @@ export default function NoteDetail() {
 
         {!isLoading && note && !isEditing && (
           <article className="card note-detail">
-            <p className="label">Owner: {note.owner_username}</p>
-            <h2>{note.title}</h2>
             <p>{note.content || "No content."}</p>
-            <div className="actions-row detail-actions">
-              {note.can_edit && (
-                <button className="button" type="button" onClick={startEditing}>
-                  Edit
-                </button>
-              )}
-              {note.is_owner && (
-                <button
-                  className="button danger-button"
-                  type="button"
-                  onClick={handleDelete}
-                  disabled={isDeleting}
-                >
-                  {isDeleting ? "Deleting..." : "Delete"}
-                </button>
-              )}
-            </div>
           </article>
         )}
 
         {!isLoading && note && isEditing && (
           <form className="card" onSubmit={handleSave}>
             <label className="field">
-              <span className="label">Title</span>
-              <input
-                className="input"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                maxLength={200}
-              />
-            </label>
-            <label className="field">
-              <span className="label">Content</span>
+              <span className="label">Note</span>
               <textarea
-                className="textarea"
+                className="textarea note-editor"
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
-                rows={10}
+                rows={14}
+                autoFocus
               />
             </label>
             <div className="actions-row">
@@ -273,10 +322,12 @@ export default function NoteDetail() {
             </div>
           </form>
         )}
+      </main>
 
-        {!isLoading && note?.is_owner && (
-          <section className="card share-card">
-            <h2 className="h2">Share note</h2>
+      {isShareModalOpen && note?.is_owner && (
+        <div className="modal-backdrop" role="presentation">
+          <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="share-note-title">
+            <h2 id="share-note-title">Share note</h2>
             <form onSubmit={handleShare}>
               <label className="field">
                 <span className="label">Username</span>
@@ -288,7 +339,16 @@ export default function NoteDetail() {
                   autoCorrect="off"
                   spellCheck="false"
                   placeholder="username"
+                  list="user-suggestions"
+                  autoFocus
                 />
+                <datalist id="user-suggestions">
+                  {userSuggestions.map((user) => (
+                    <option key={user.id} value={user.username}>
+                      {user.display_name}
+                    </option>
+                  ))}
+                </datalist>
               </label>
               <label className="checkbox-field">
                 <input
@@ -298,12 +358,22 @@ export default function NoteDetail() {
                 />
                 <span>Allow editing</span>
               </label>
-              <button className="button" type="submit" disabled={isSharing}>
-                {isSharing ? "Sharing..." : "Share"}
-              </button>
+              <div className="actions-row">
+                <button
+                  className="button secondary-button"
+                  type="button"
+                  onClick={() => setIsShareModalOpen(false)}
+                  disabled={isSharing}
+                >
+                  Cancel
+                </button>
+                <button className="button" type="submit" disabled={isSharing}>
+                  {isSharing ? "Sharing..." : "Share"}
+                </button>
+              </div>
             </form>
 
-            <div className="share-list">
+            <div className="share-list compact-share-list">
               <h3>Shared with</h3>
               {note.shares.length === 0 && <p className="muted">This note is not shared.</p>}
               {note.shares.map((share) => (
@@ -324,8 +394,30 @@ export default function NoteDetail() {
               ))}
             </div>
           </section>
-        )}
-      </main>
+        </div>
+      )}
+
+      {isDeleteModalOpen && note?.is_owner && (
+        <div className="modal-backdrop" role="presentation">
+          <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-note-title">
+            <h2 id="delete-note-title">Delete note?</h2>
+            <p className="muted">This action cannot be undone.</p>
+            <div className="actions-row">
+              <button
+                className="button secondary-button"
+                type="button"
+                onClick={() => setIsDeleteModalOpen(false)}
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
+              <button className="button danger-button" type="button" onClick={handleDelete} disabled={isDeleting}>
+                {isDeleting ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

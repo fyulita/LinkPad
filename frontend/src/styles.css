@@ -389,3 +389,51 @@ body {
   height: 20px;
   fill: var(--text);
 }
+
+.action-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.danger-icon-button .action-icon {
+  stroke: #ffb4a8;
+}
+
+.note-editor {
+  min-height: 52vh;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(3, 7, 18, 0.68);
+}
+
+.modal-card {
+  width: min(100%, 420px);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.38);
+}
+
+.modal-card h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.compact-share-list {
+  margin-top: 16px;
+}

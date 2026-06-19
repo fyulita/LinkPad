@@ -3,6 +3,12 @@ from rest_framework import serializers
 from apps.notes.models import Note, NoteShare
 
 
+def title_from_content(content: str) -> str:
+    lines = [line.strip() for line in content.splitlines() if line.strip()]
+    title = lines[0] if lines else "Untitled note"
+    return title[:200]
+
+
 class NoteShareSerializer(serializers.ModelSerializer):
     username = serializers.CharField(source="user.username", read_only=True)
 
@@ -40,6 +46,14 @@ class NoteSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        extra_kwargs = {"title": {"required": False, "allow_blank": True}}
+
+    def validate(self, attrs):
+        content = attrs.get("content", getattr(self.instance, "content", ""))
+        if not content.strip():
+            raise serializers.ValidationError({"content": "Content is required."})
+        attrs["title"] = title_from_content(content)
+        return attrs
 
     def get_is_owner(self, note):
         request = self.context.get("request")
