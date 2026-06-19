@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FocusEvent, FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiDeleteApi, apiGetApi, apiPostApi, apiPutApi } from "../lib/api";
 
@@ -74,6 +74,21 @@ function TrashIcon() {
   );
 }
 
+function keepEditorVisible(event: FocusEvent<HTMLTextAreaElement>) {
+  const textarea = event.currentTarget;
+
+  window.setTimeout(() => {
+    const topbarHeight = document.querySelector<HTMLElement>(".topbar")?.offsetHeight ?? 0;
+    const textareaTop = textarea.getBoundingClientRect().top + window.scrollY;
+
+    textarea.scrollTop = 0;
+    window.scrollTo({
+      top: Math.max(0, textareaTop - topbarHeight - 12),
+      behavior: "smooth"
+    });
+  }, 250);
+}
+
 export default function NoteDetail() {
   const params = useParams();
   const navigate = useNavigate();
@@ -108,6 +123,32 @@ export default function NoteDetail() {
       .catch(() => setError("Could not load the note."))
       .finally(() => setIsLoading(false));
   }, [params.id]);
+
+  useEffect(() => {
+    const shouldLockScroll = isShareModalOpen || isDeleteModalOpen;
+    if (!shouldLockScroll) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    const previousPosition = document.body.style.position;
+    const previousTop = document.body.style.top;
+    const previousWidth = document.body.style.width;
+    const scrollY = window.scrollY;
+
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.position = previousPosition;
+      document.body.style.top = previousTop;
+      document.body.style.width = previousWidth;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isShareModalOpen, isDeleteModalOpen]);
 
   useEffect(() => {
     if (!isShareModalOpen) {
@@ -284,7 +325,7 @@ export default function NoteDetail() {
           )}
         </div>
       </header>
-      <main className="content">
+      <main className="content editor-content">
         {isLoading && <p className="muted">Loading note...</p>}
         {error && <p className="error">{error}</p>}
         {message && <p className="success">{message}</p>}
@@ -296,7 +337,7 @@ export default function NoteDetail() {
         )}
 
         {!isLoading && note && isEditing && (
-          <form className="card" onSubmit={handleSave}>
+          <form className="card editor-card" onSubmit={handleSave}>
             <label className="field">
               <span className="label">Note</span>
               <textarea
@@ -304,7 +345,7 @@ export default function NoteDetail() {
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
                 rows={14}
-                autoFocus
+                onFocus={keepEditorVisible}
               />
             </label>
             <div className="actions-row">
@@ -325,8 +366,22 @@ export default function NoteDetail() {
       </main>
 
       {isShareModalOpen && note?.is_owner && (
-        <div className="modal-backdrop" role="presentation">
-          <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="share-note-title">
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!isSharing) {
+              setIsShareModalOpen(false);
+            }
+          }}
+        >
+          <section
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="share-note-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <h2 id="share-note-title">Share note</h2>
             <form onSubmit={handleShare}>
               <label className="field">
@@ -398,8 +453,22 @@ export default function NoteDetail() {
       )}
 
       {isDeleteModalOpen && note?.is_owner && (
-        <div className="modal-backdrop" role="presentation">
-          <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-note-title">
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!isDeleting) {
+              setIsDeleteModalOpen(false);
+            }
+          }}
+        >
+          <section
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-note-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <h2 id="delete-note-title">Delete note?</h2>
             <p className="muted">This action cannot be undone.</p>
             <div className="actions-row">

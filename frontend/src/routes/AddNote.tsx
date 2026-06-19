@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FocusEvent, FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiPostApi } from "../lib/api";
 
@@ -13,6 +13,21 @@ type Note = {
 type NotePayload = {
   content: string;
 };
+
+function keepEditorVisible(event: FocusEvent<HTMLTextAreaElement>) {
+  const textarea = event.currentTarget;
+
+  window.setTimeout(() => {
+    const topbarHeight = document.querySelector<HTMLElement>(".topbar")?.offsetHeight ?? 0;
+    const textareaTop = textarea.getBoundingClientRect().top + window.scrollY;
+
+    textarea.scrollTop = 0;
+    window.scrollTo({
+      top: Math.max(0, textareaTop - topbarHeight - 12),
+      behavior: "smooth"
+    });
+  }, 250);
+}
 
 export default function AddNote() {
   const navigate = useNavigate();
@@ -48,9 +63,9 @@ export default function AddNote() {
         </Link>
         <h1 className="title">New note</h1>
       </header>
-      <main className="content">
+      <main className="content editor-content">
         {error && <p className="error">{error}</p>}
-        <form className="card" onSubmit={handleSubmit}>
+        <form className="card editor-card" onSubmit={handleSubmit}>
           <label className="field">
             <span className="label">Note</span>
             <textarea
@@ -59,7 +74,7 @@ export default function AddNote() {
               onChange={(event) => setContent(event.target.value)}
               rows={14}
               placeholder="First line becomes the note title..."
-              autoFocus
+              onFocus={keepEditorVisible}
             />
           </label>
           <button className="button" type="submit" disabled={isSaving}>
