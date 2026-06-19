@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
+import EnvironmentBanner from "./components/EnvironmentBanner";
 import { AuthProvider, useAuth } from "./lib/auth";
 import Login from "./routes/Login";
 import NotesList from "./routes/NotesList";
@@ -40,8 +41,11 @@ function AppRoutes() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <>
+      <EnvironmentBanner />
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </>
   );
 }
