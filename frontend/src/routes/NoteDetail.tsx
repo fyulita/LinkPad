@@ -304,7 +304,6 @@ export default function NoteDetail() {
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
                 rows={14}
-                autoFocus
               />
             </label>
             <div className="actions-row">
