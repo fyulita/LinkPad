@@ -350,8 +350,22 @@ export default function NoteDetail() {
       </main>
 
       {isShareModalOpen && note?.is_owner && (
-        <div className="modal-backdrop" role="presentation">
-          <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="share-note-title">
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!isSharing) {
+              setIsShareModalOpen(false);
+            }
+          }}
+        >
+          <section
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="share-note-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <h2 id="share-note-title">Share note</h2>
             <form onSubmit={handleShare}>
               <label className="field">
@@ -423,8 +437,22 @@ export default function NoteDetail() {
       )}
 
       {isDeleteModalOpen && note?.is_owner && (
-        <div className="modal-backdrop" role="presentation">
-          <section className="modal-card" role="dialog" aria-modal="true" aria-labelledby="delete-note-title">
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!isDeleting) {
+              setIsDeleteModalOpen(false);
+            }
+          }}
+        >
+          <section
+            className="modal-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-note-title"
+            onClick={(event) => event.stopPropagation()}
+          >
             <h2 id="delete-note-title">Delete note?</h2>
             <p className="muted">This action cannot be undone.</p>
             <div className="actions-row">
