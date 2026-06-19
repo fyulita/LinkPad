@@ -406,6 +406,7 @@ body {
 
 .note-editor {
   min-height: 52vh;
+  scroll-margin-top: 88px;
 }
 
 .modal-backdrop {
