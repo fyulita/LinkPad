@@ -110,6 +110,32 @@ export default function NoteDetail() {
   }, [params.id]);
 
   useEffect(() => {
+    const shouldLockScroll = isShareModalOpen || isDeleteModalOpen;
+    if (!shouldLockScroll) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    const previousPosition = document.body.style.position;
+    const previousTop = document.body.style.top;
+    const previousWidth = document.body.style.width;
+    const scrollY = window.scrollY;
+
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.position = previousPosition;
+      document.body.style.top = previousTop;
+      document.body.style.width = previousWidth;
+      window.scrollTo(0, scrollY);
+    };
+  }, [isShareModalOpen, isDeleteModalOpen]);
+
+  useEffect(() => {
     if (!isShareModalOpen) {
       return;
     }
